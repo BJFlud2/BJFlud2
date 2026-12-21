@@ -73,7 +73,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3
   <p class="hist" id="hist"></p>
   <div class="panel">
     <label for="count">Number of gifts
-      <span class="step"><button id="minus" aria-label="Fewer">−</button><input id="count" type="number" min="1" max="99" value="9" inputmode="numeric"><button id="plus" aria-label="More">+</button></span>
+      <span class="step"><button id="minus" aria-label="Fewer">−</button><input id="count" type="number" min="1" max="99" value="8" inputmode="numeric"><button id="plus" aria-label="More">+</button></span>
     </label>
     <button id="reset">Start over</button>
     <div class="confirm" id="confirm"><span>Clear all drawn numbers?</span><button class="yes" id="yes">Yes, start over</button><button class="no" id="no">Cancel</button></div>
@@ -82,13 +82,13 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3
 <script>
 {
 const $=i=>document.getElementById(i);
-const KEY='gift-draw-v1';
-let s={n:9,drawn:[]};
+const KEY='gift-draw-v2';
+let s={v:2,n:8,drawn:[]};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
 const load=d=>{
-  let x=d&&d.n?d:null;
+  let x=d&&d.v===2&&d.n?d:null;
   if(!x){try{x=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
-  if(x&&x.n>0&&Array.isArray(x.drawn))s={n:x.n|0,drawn:x.drawn.filter(v=>v>=1&&v<=x.n)};
+  if(x&&x.n>0&&Array.isArray(x.drawn))s={v:2,n:x.n|0,drawn:x.drawn.filter(v=>v>=1&&v<=x.n)};
 };
 const render=(fresh)=>{
   const left=s.n-s.drawn.length;
