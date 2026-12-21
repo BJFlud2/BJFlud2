@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gift number draw</title>
+<meta name="claude:search" content="A gift exchange number picker. Set how many people or gifts there are, then each person taps the button to draw a random number that never repeats until every number is used. A big red and gold gift box shows the drawn number, with a row of all numbers marked off as they are taken. Also known as a white elephant or secret santa draw, a raffle picker or a no-repeat random number generator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#9b1c2c,#3a0a12);--ink:#fff;--gold:#f5c542;--box:light-dark(#c62a3c,#7a1422);--card:light-dark(#7d1522,#24060b);--mute:light-dark(#f6d3d7,#d9a9b0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;align-items:center;padding:24px 16px 40px}
+h1{font:400 clamp(32px,7vw,48px)/1.05 "Lilita One",Nunito,sans-serif;margin:0 0 6px;text-align:center}
+.sub{color:var(--mute);margin:0 0 20px;text-align:center}
+main{width:100%;max-width:560px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.gift{position:relative;width:min(78vw,300px);aspect-ratio:1/1.05;margin-top:30px}
+.lid{position:absolute;left:-5%;right:-5%;top:0;height:22%;background:var(--box);border-radius:10px;box-shadow:0 6px 0 rgba(0,0,0,.25);z-index:2;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.body{position:absolute;left:0;right:0;top:18%;bottom:0;background:var(--box);border-radius:0 0 14px 14px;display:grid;place-items:center;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.3)}
+.rv,.rh{position:absolute;background:var(--gold)}
+.rv{left:50%;width:16%;transform:translateX(-50%);top:0;bottom:0}
+.lid .rv{top:0;bottom:0}
+.bow{position:absolute;left:50%;top:-26px;transform:translateX(-50%);width:110px;height:40px}
+.bow i{position:absolute;top:0;width:52px;height:38px;border:12px solid var(--gold);border-radius:50% 50% 50% 50%}
+.bow i:first-child{left:0;transform:rotate(-18deg)}.bow i:last-child{right:0;transform:rotate(18deg)}
+.tag{position:relative;z-index:1;background:#fff;color:#7d1522;border-radius:18px;min-width:62%;padding:10px 18px 14px;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.tag small{display:block;font-weight:800;font-size:14px;color:#9b1c2c}
+.num{font:400 clamp(72px,22vw,120px)/1 "Lilita One",sans-serif}
+.open .lid{transform:translateY(-34%) rotate(-8deg)}
+.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+.shake{animation:shake .5s}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#draw{background:var(--gold);color:#5a0d17;font:400 clamp(24px,5vw,30px)/1 "Lilita One",sans-serif;padding:18px 40px;box-shadow:0 6px 0 #b8871a;width:100%;max-width:360px}
+#draw:active{transform:translateY(4px);box-shadow:0 2px 0 #b8871a}
+#draw:disabled{opacity:.55;cursor:default}
+.left{font-weight:800;font-size:18px;margin:-6px 0 0}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px;width:100%}
+.chip{height:48px;border-radius:12px;display:grid;place-items:center;font:400 22px/1 "Lilita One",sans-serif;background:var(--card);color:var(--mute);border:2px dashed rgba(255,255,255,.25)}
+.chip.taken{background:var(--gold);color:#5a0d17;border:2px solid var(--gold)}
+.chip.taken b{font:800 11px/1 Nunito;display:block;margin-top:2px}
+.panel{width:100%;background:var(--card);border-radius:16px;padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.panel label{font-weight:800;display:flex;align-items:center;gap:10px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;background:rgba(255,255,255,.15);color:#fff;font-size:22px;font-weight:800}
+#count{width:64px;text-align:center;font:800 18px Nunito;padding:8px;border-radius:10px;border:0;background:#fff;color:#7d1522}
+#reset{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5);padding:0 18px;font-weight:800}
+.confirm{display:none;width:100%;gap:10px;align-items:center;flex-wrap:wrap}
+.confirm.on{display:flex}
+.confirm button{padding:0 16px;font-weight:800}
+.yes{background:#fff;color:#7d1522}.no{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5)!important}
+.hist{color:var(--mute);font-size:15px;text-align:center;min-height:1.5em}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<h1>Gift number draw</h1>
+<p class="sub">Tap the button to get your gift number. No number comes up twice.</p>
+<main>
+  <div class="gift" id="gift">
+    <div class="bow"><i></i><i></i></div>
+    <div class="lid"><div class="rv"></div></div>
+    <div class="body"><div class="rv"></div>
+      <div class="tag" id="tag"><small id="lbl">Ready?</small><div class="num" id="num">?</div></div>
+    </div>
+  </div>
+  <button id="draw">Draw my number</button>
+  <p class="left" id="left"></p>
+  <div class="chips" id="chips" aria-label="All gift numbers"></div>
+  <p class="hist" id="hist"></p>
+  <div class="panel">
+    <label for="count">Number of gifts
+      <span class="step"><button id="minus" aria-label="Fewer">−</button><input id="count" type="number" min="1" max="99" value="9" inputmode="numeric"><button id="plus" aria-label="More">+</button></span>
+    </label>
+    <button id="reset">Start over</button>
+    <div class="confirm" id="confirm"><span>Clear all drawn numbers?</span><button class="yes" id="yes">Yes, start over</button><button class="no" id="no">Cancel</button></div>
+  </div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const KEY='gift-draw-v1';
+let s={n:9,drawn:[]};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const load=d=>{
+  let x=d&&d.n?d:null;
+  if(!x){try{x=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
+  if(x&&x.n>0&&Array.isArray(x.drawn))s={n:x.n|0,drawn:x.drawn.filter(v=>v>=1&&v<=x.n)};
+};
+const render=(fresh)=>{
+  const left=s.n-s.drawn.length;
+  $('count').value=s.n;
+  $('chips').innerHTML=Array.from({length:s.n},(_,i)=>{
+    const v=i+1,ix=s.drawn.indexOf(v);
+    return ix<0?`<div class="chip" aria-label="${v} still available">${v}</div>`:`<div class="chip taken" aria-label="${v} taken"><span>${v}<b>#${ix+1}</b></span></div>`;
+  }).join('');
+  $('left').textContent=left?`${left} of ${s.n} numbers left`:`All ${s.n} numbers drawn. Enjoy the gifts!`;
+  $('draw').disabled=!left;
+  $('draw').textContent=left?(s.drawn.length?'Next person: draw':'Draw my number'):'All done';
+  $('hist').textContent=s.drawn.length?'Order drawn: '+s.drawn.join(', '):'';
+  const last=s.drawn[s.drawn.length-1];
+  if(!fresh){
+    $('num').textContent=last??'?';
+    $('lbl').textContent=last?`Person ${s.drawn.length} got`:'Ready?';
+    $('gift').classList.toggle('open',!!last);
+  }
+};
+const draw=()=>{
+  const pool=[];for(let i=1;i<=s.n;i++)if(!s.drawn.includes(i))pool.push(i);
+  if(!pool.length)return;
+  const r=new Uint32Array(1);crypto.getRandomValues(r);
+  const pick=pool[r[0]%pool.length];
+  s.drawn.push(pick);save();
+  const g=$('gift'),t=$('tag');
+  $('draw').disabled=true;
+  g.classList.remove('open');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');
+  $('lbl').textContent='Unwrapping…';$('num').textContent='…';
+  setTimeout(()=>{
+    g.classList.add('open');
+    $('num').textContent=pick;$('lbl').textContent=`Person ${s.drawn.length} got`;
+    t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop');
+    render(true);
+  },matchMedia('(prefers-reduced-motion: reduce)').matches?0:550);
+};
+const setN=v=>{
+  v=Math.max(1,Math.min(99,v|0||1));
+  if(v<s.n&&s.drawn.some(d=>d>v)){$('count').value=s.n;return}
+  s.n=v;save();render();
+};
+$('draw').addEventListener('click',draw);
+$('minus').addEventListener('click',()=>setN(s.n-1));
+$('plus').addEventListener('click',()=>setN(s.n+1));
+$('count').addEventListener('change',e=>setN(+e.target.value));
+$('reset').addEventListener('click',()=>{$('confirm').classList.add('on');$('yes').focus()});
+$('no').addEventListener('click',()=>$('confirm').classList.remove('on'));
+$('yes').addEventListener('click',()=>{s.drawn=[];save();$('confirm').classList.remove('on');render()});
+const h=window.claude?.hot;
+h?.snapshot?.(()=>s);
+const start=d=>{load(d);render()};
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>
